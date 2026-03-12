@@ -1,0 +1,67 @@
+Codigo para nuestro controller
+
+@FXML private TextField txtNombre;
+    @FXML private TextField txtPrecio;
+    @FXML private ComboBox<String> comboDescuento;
+    @FXML private TextField txtValorDescuento;
+    @FXML private Label lblResultado;
+
+comboDescuento.getItems().addAll("Sin Descuento", "Fijo ($)", "Porcentaje (%)", "Temporada");
+comboDescuento.getSelectionModel().selectFirst();
+
+
+@FXML
+private void procesarVenta() {
+        try {
+
+            String nombre = txtNombre.getText();
+            double precio = Double.parseDouble(txtPrecio.getText());
+            model.configurarProducto(nombre, precio);
+
+            String tipoDescuento = comboDescuento.getValue();
+
+            double valorExtra = 0;
+            if (!txtValorDescuento.getText().isEmpty()) {
+                valorExtra = Double.parseDouble(txtValorDescuento.getText());
+            }
+
+            switch (tipoDescuento) {
+                case "Fijo ($)" -> model.setEstrategia(new DescuentoFijo(valorExtra));
+                case "Porcentaje (%)" -> model.setEstrategia(new DescuentoPorcentaje(valorExtra));
+                case "Temporada" -> model.setEstrategia(new DescuentoTemporada());
+                default -> model.setEstrategia(new SinDescuento());
+            }
+
+            String resultado = String.format("PRODUCTO: %s\nPRECIO BASE: $%.2f\nPRECIO FINAL: $%.2f",
+                    model.getNombreProducto(),
+                    model.getPrecioBase(),
+                    model.getPrecioFinal());
+            lblResultado.setText(resultado);
+
+        } catch (NumberFormatException e) {
+            lblResultado.setText("Por favor, ingresa números válidos en Precio y Valor de Descuento.");
+        }
+
+    }
+
+<children>
+
+        <Label text="Gestión de Ventas" translateY="-180"
+               style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+        <Label text="Nombre del Producto:" translateX="-100" translateY="-120"/>
+        <TextField fx:id="txtNombre" maxWidth="150" translateX="80" translateY="-120"/>
+        <Label text="Precio Base:" translateX="-100" translateY="-70"/>
+        <TextField fx:id="txtPrecio" maxWidth="150" translateX="80" translateY="-70"/>
+
+        <Label text="Tipo de Descuento:" translateX="-100" translateY="-20"/>
+        <ComboBox fx:id="comboDescuento" prefWidth="150" translateX="80" translateY="-20"/>
+
+        <Label text="Valor (Monto o %):" translateX="-100" translateY="30"/>
+        <TextField fx:id="txtValorDescuento" maxWidth="150" translateX="80" translateY="30"/>
+
+        <Button text="Registrar y Calcular" translateY="100" onAction="#procesarVenta"
+                style="-fx-background-color: #0078D7; -fx-text-fill: white;"/>
+
+        <Label fx:id="lblResultado" text="Esperando datos..." translateY="160" wrapText="true"
+               style="-fx-font-weight: bold;"/>
+</children>
